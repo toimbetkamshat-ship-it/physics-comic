@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ұлттық белгілермен топқа бөлу</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Kazakh Cyrillic supported rounded font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base typography and warm cream background matching the reference UI */
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fdf6e7;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.12) 0%, transparent 45%);
+      color: #451a03;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Golden 3D-style pill inputs & buttons */
+    .gold-pill {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border: 2px solid #d97706;
+      box-shadow: 0 3px 0 #b45309, 0 5px 12px rgba(217, 119, 6, 0.25);
+      color: #451a03;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .gold-pill-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #b45309, 0 7px 14px rgba(217, 119, 6, 0.3);
+    }
+
+    .gold-pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #b45309, 0 2px 6px rgba(217, 119, 6, 0.2);
+    }
+
+    .soft-gold-pill {
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      color: #451a03;
+    }
+
+    /* Interactive icon cards */
+    .icon-card {
+      background: #fffdf9;
+      border: 2px solid #f3e5c8;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.06);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease,
+                  opacity 0.25s ease,
+                  background-color 0.25s ease;
+    }
+
+    .icon-card:not(.opened):hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: #f59e0b;
+      box-shadow: 0 12px 24px rgba(217, 119, 6, 0.16);
+    }
+
+    .icon-card:not(.opened):active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    /* Opened / already picked card state (matches card #3 in reference) */
+    .icon-card.opened {
+      background: #f3f0e9;
+      border-color: #e6dfd3;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .icon-card.opened .card-svg {
+      opacity: 0.28;
+      filter: grayscale(75%);
+      transform: scale(0.92);
+    }
+
+    .icon-card.opened .card-number {
+      color: #a8a29e;
+    }
+
+    /* Modal pop-in animation */
+    @keyframes modalPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.82) translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-card-animate {
+      animation: modalPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Floating sparkles around the modal */
+    @keyframes sparkleFloat {
+      0%, 100% {
+        opacity: 0.25;
+        transform: scale(0.75) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25) rotate(20deg);
+      }
+    }
+
+    .sparkle-star {
+      position: absolute;
+      pointer-events: none;
+      animation: sparkleFloat 2.4s ease-in-out infinite;
+    }
+
+    /* Modal badge styling matching reference Image 1 */
+    .group-badge-big {
+      background: linear-gradient(180deg, #ffe066 0%, #fbbf24 55%, #f59e0b 100%);
+      border: 2px solid #d97706;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.75),
+        0 4px 14px rgba(245, 158, 11, 0.38);
+    }
+
+    /* Hide number input arrows for cleaner look */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Top Control Bar (matches reference Image 2) -->
+    <header class="bg-white/95 backdrop-blur-sm rounded-3xl border border-amber-100 shadow-md px-4 sm:px-6 py-3.5 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+
+        <!-- Group Count Control -->
+        <div class="flex items-center gap-2.5">
+          <label for="groupCountInput" class="text-sm sm:text-base font-extrabold text-amber-950 whitespace-nowrap">
+            Топ саны:
+          </label>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              id="decGroupsBtn"
+              aria-label="Топ санын азайту"
+              class="w-8 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg flex items-center justify-center transition active:scale-95"
+            >−</button>
+            <input
+              id="groupCountInput"
+              type="number"
+              min="2"
+              max="10"
+              value="4"
+              class="gold-pill w-14 h-10 rounded-xl text-center text-lg font-black focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+            <button
+              type="button"
+              id="incGroupsBtn"
+              aria-label="Топ санын көбейту"
+              class="w-8 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg flex items-center justify-center transition active:scale-95"
+            >+</button>
+          </div>
+        </div>
+
+        <!-- Students Per Group Control -->
+        <div class="flex items-center gap-2.5">
+          <label for="perGroupInput" class="text-sm sm:text-base font-extrabold text-amber-950 whitespace-nowrap">
+            Әр топта:
+          </label>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              id="decPerGroupBtn"
+              aria-label="Әр топтағы оқушы санын азайту"
+              class="w-8 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg flex items-center justify-center transition active:scale-95"
+            >−</button>
+            <input
+              id="perGroupInput"
+              type="number"
+              min="1"
+              max="12"
+              value="5"
+              class="gold-pill w-14 h-10 rounded-xl text-center text-lg font-black focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+            <button
+              type="button"
+              id="incPerGroupBtn"
+              aria-label="Әр топтағы оқушы санын көбейту"
+              class="w-8 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg flex items-center justify-center transition active:scale-95"
+            >+</button>
+          </div>
+        </div>
+
+        <!-- Total Students Badge -->
+        <div class="flex items-center gap-2.5">
+          <span class="text-sm sm:text-base font-extrabold text-amber-950">Жалпы:</span>
+          <span id="totalStudentsBadge" class="soft-gold-pill px-4 py-1.5 rounded-xl text-sm sm:text-base font-extrabold whitespace-nowrap">
+            20 оқушы
+          </span>
+        </div>
+
+        <!-- Right Controls: Sound Toggle + Reset Button -->
+        <div class="flex items-center gap-2 ml-auto sm:ml-0">
+          <button
+            type="button"
+            id="soundToggleBtn"
+            title="Дыбысты қосу/өшіру"
+            class="w-10 h-10 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 flex items-center justify-center transition active:scale-95"
+          >
+            <!-- Speaker Icon -->
+            <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <svg id="soundOffIcon" class="w-5 h-5 hidden text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="resetBtn"
+            class="gold-pill gold-pill-btn px-4 sm:px-5 h-10 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap cursor-pointer"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Қайта бастау</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Title Banner -->
+    <div class="text-center mb-6 px-2">
+      <h1 class="inline-flex items-center justify-center flex-wrap gap-2 text-lg sm:text-2xl font-black text-amber-950 tracking-tight">
+        <span class="text-amber-500 text-xl sm:text-2xl">✦</span>
+        <span>Ұлттық белгіні басып, өз тобыңды анықта!</span>
+        <span class="text-amber-500 text-xl sm:text-2xl">✦</span>
+      </h1>
+      <p id="progressText" class="text-xs sm:text-sm font-bold text-amber-800/70 mt-1">
+        Ашылған белгілер: 0 / 20
+      </p>
+    </div>
+
+    <!-- Cards Grid -->
+    <main>
+      <div
+        id="cardsGrid"
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5"
+      >
+        <!-- Cards are dynamically rendered here -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Result Modal (matches reference Image 1 with Kazakh flair) -->
+  <div
+    id="resultModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-amber-950/35 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalGroupTitle"
+  >
+    <!-- Floating Decorative Sparkles -->
+    <div id="sparklesContainer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Modal Card -->
+    <div
+      id="modalCard"
+      class="modal-card-animate relative w-full max-w-lg rounded-[2rem] bg-gradient-to-b from-[#fffdf7] to-[#fff5db] border-[3px] border-amber-300 shadow-[0_24px_60px_rgba(120,53,15,0.28)] px-6 sm:px-10 py-8 sm:py-10 text-center"
+    >
+      <!-- Close Button (×) -->
+      <button
+        type="button"
+        id="closeModalBtn"
+        aria-label="Жабу"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-amber-100/90 hover:bg-amber-200 text-amber-900 font-black text-lg flex items-center justify-center transition active:scale-90 cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <!-- Selected Kazakh Icon Preview -->
+      <div class="flex flex-col items-center justify-center mb-4">
+        <div id="modalIconWrapper" class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center drop-shadow-sm">
+          <!-- Clicked SVG inserted here -->
+        </div>
+        <span id="modalIconName" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-700/80 mt-1">
+          Киіз үй
+        </span>
+      </div>
+
+      <!-- Group Badge (e.g., "3-топ") -->
+      <div class="flex justify-center mb-6">
+        <div
+          id="modalGroupTitle"
+          class="group-badge-big px-10 sm:px-14 py-3 sm:py-3.5 rounded-2xl text-3xl sm:text-4xl font-black text-amber-950 tracking-tight"
+        >
+          1-топ
+        </div>
+      </div>
+
+      <!-- Psychological Affirmation Text -->
+      <p
+        id="modalAffirmation"
+        class="text-lg sm:text-2xl font-extrabold text-amber-950 leading-snug max-w-md mx-auto"
+      >
+        Сен ақылдысың! Бүгінгі сабақта өз қабілетіңді көрсет!
+      </p>
+
+      <!-- Subtle Kazakh ornament divider at bottom -->
+      <div class="mt-6 flex items-center justify-center opacity-50">
+        <svg class="w-28 h-5 text-amber-500" viewBox="0 0 120 20" fill="none">
+          <path d="M5 10 H42 M78 10 H115" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M60 3 C64 3 66 7 66 10 C66 13 64 17 60 17 C56 17 54 13 54 10 C54 7 56 3 60 3 Z" fill="currentColor"/>
+          <path d="M54 10 C50 5 44 6 44 10 C44 14 50 15 54 10 Z" fill="currentColor"/>
+          <path d="M66 10 C70 5 76 6 76 10 C76 14 70 15 66 10 Z" fill="currentColor"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. CUSTOM KAZAKH NATIONAL SVG ICONS (Inspired by Image 3)
+     *    Includes Киіз үй (Yurt), Көк ою-өрнек (Blue ornament), Алтын бұлт
+     *    (Golden cloud), Домбыра, Шаңырақ, Сәукеле, Торсық, Бүркіт, etc.
+     * =========================================================================
+     */
+    const KAZAKH_ICONS = [
+      {
+        name: 'Киіз үй',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Yurt dome & base inspired by reference image 3 -->
+            <path d="M14 52 C18 26, 36 16, 50 16 C64 16, 82 26, 86 52 Z" fill="#FFFDF8" stroke="#9B3D3D" stroke-width="2.5"/>
+            <path d="M14 52 L14 80 C14 84, 86 84, 86 80 L86 52 Z" fill="#FFF9EE" stroke="#9B3D3D" stroke-width="2.5"/>
+            <!-- Shanyrak top -->
+            <ellipse cx="50" cy="20" rx="13" ry="5" fill="#FDE68A" stroke="#9B3D3D" stroke-width="2"/>
+            <path d="M42 18 L58 22 M58 18 L42 22" stroke="#9B3D3D" stroke-width="1.5"/>
+            <!-- Lattice / Kerege lines -->
+            <path d="M26 36 L40 52 M74 36 L60 52 M50 25 L35 52 M50 25 L65 52" stroke="#B45309" stroke-width="1.4" opacity="0.55"/>
+            <!-- Golden ornaments on dome -->
+            <path d="M36 42 C32 34, 42 32, 44 39 C46 32, 56 34, 52 42" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M62 34 C68 28, 76 32, 72 39" stroke="#D97706" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <!-- Ornate door (Esiq) -->
+            <rect x="40" y="54" width="20" height="28" rx="2" fill="#FEF3C7" stroke="#9B3D3D" stroke-width="2"/>
+            <line x1="50" y1="54" x2="50" y2="82" stroke="#9B3D3D" stroke-width="1.5"/>
+            <path d="M44 62 C47 59, 47 67, 44 70 M56 62 C53 59, 53 67, 56 70" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Side ornaments -->
+            <path d="M22 68 C26 60, 32 62, 30 69 C28 74, 23 73, 25 69" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M78 68 C74 60, 68 62, 70 69 C72 74, 77 73, 75 69" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Қошқар мүйіз',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Watercolor sky-blue Kazakh ornament inspired by reference image 3 -->
+            <defs>
+              <linearGradient id="skyOyu" x1="50" y1="10" x2="50" y2="90" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#93C5FD"/>
+                <stop offset="50%" stop-color="#60A5FA"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+            <!-- Central vertical petal -->
+            <path d="M50 12 C58 22, 58 40, 54 58 C53 68, 62 78, 70 84 C61 86, 53 78, 50 68 C47 78, 39 86, 30 84 C38 78, 47 68, 46 58 C42 40, 42 22, 50 12 Z" fill="url(#skyOyu)" stroke="#3B82F6" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Left curling horn -->
+            <path d="M47 45 C36 32, 20 38, 16 58 C14 68, 12 75, 16 78 C22 72, 26 62, 29 56 C33 50, 40 52, 39 58 C38 62, 33 63, 31 60 C33 67, 42 66, 45 58 Z" fill="url(#skyOyu)" stroke="#3B82F6" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Right curling horn -->
+            <path d="M53 45 C64 32, 80 38, 84 58 C86 68, 88 75, 84 78 C78 72, 74 62, 71 56 C67 50, 60 52, 61 58 C62 62, 67 63, 69 60 C67 67, 58 66, 55 58 Z" fill="url(#skyOyu)" stroke="#3B82F6" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Soft watercolor highlight -->
+            <path d="M50 18 C52 26, 52 38, 50 48" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Алтын бұлт',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Golden Kazakh cloud inspired by reference image 3 -->
+            <defs>
+              <linearGradient id="goldCloud" x1="15" y1="30" x2="85" y2="75" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE047"/>
+                <stop offset="55%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 62 C18 60, 22 50, 32 48 C34 38, 46 34, 54 38 C60 28, 76 32, 74 44 C82 44, 86 52, 80 58 C86 60, 90 58, 94 56 C88 66, 78 68, 70 67 C68 75, 56 80, 46 75 C38 78, 28 73, 28 66 C20 68, 14 66, 10 62 Z" fill="url(#goldCloud)"/>
+            <path d="M22 60 C30 57, 36 47, 46 46 C50 39, 62 39, 63 48 C64 53, 56 56, 52 52" stroke="#FEF9C3" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M36 64 C44 69, 58 69, 66 61 C72 56, 78 57, 82 55" stroke="#FEF08A" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Домбыра',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(-38 50 50)">
+              <!-- Neck -->
+              <rect x="46" y="10" width="8" height="46" rx="3" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+              <!-- Headstock & pegs -->
+              <rect x="44" y="8" width="12" height="9" rx="2.5" fill="#92400E" stroke="#78350F" stroke-width="2"/>
+              <circle cx="42" cy="11" r="2.5" fill="#FBBF24"/>
+              <circle cx="58" cy="14" r="2.5" fill="#FBBF24"/>
+              <!-- Frets -->
+              <line x1="46" y1="22" x2="54" y2="22" stroke="#FDE68A" stroke-width="1.3"/>
+              <line x1="46" y1="28" x2="54" y2="28" stroke="#FDE68A" stroke-width="1.3"/>
+              <line x1="46" y1="34" x2="54" y2="34" stroke="#FDE68A" stroke-width="1.3"/>
+              <line x1="46" y1="40" x2="54" y2="40" stroke="#FDE68A" stroke-width="1.3"/>
+              <line x1="46" y1="46" x2="54" y2="46" stroke="#FDE68A" stroke-width="1.3"/>
+              <!-- Pear-shaped soundboard -->
+              <path d="M50 50 C36 52, 28 66, 32 79 C36 89, 44 92, 50 92 C56 92, 64 89, 68 79 C72 66, 64 52, 50 50 Z" fill="#F59E0B" stroke="#78350F" stroke-width="2.5"/>
+              <path d="M50 54 C39 56, 33 67, 36 77 C39 85, 45 88, 50 88 C55 88, 61 85, 64 77 C67 67, 61 56, 50 54 Z" fill="#FDE68A"/>
+              <!-- Soundhole & bridge -->
+              <circle cx="50" cy="68" r="4.5" fill="#78350F"/>
+              <rect x="44" y="79" width="12" height="3.5" rx="1.5" fill="#78350F"/>
+              <!-- Two strings -->
+              <line x1="48.5" y1="12" x2="48.5" y2="82" stroke="#FFFBEB" stroke-width="1"/>
+              <line x1="51.5" y1="12" x2="51.5" y2="82" stroke="#FFFBEB" stroke-width="1"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        name: 'Шаңырақ',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="36" fill="#E0F2FE" stroke="#F59E0B" stroke-width="6"/>
+            <circle cx="50" cy="50" r="30" stroke="#D97706" stroke-width="2"/>
+            <!-- Crossed kuldreush arcs -->
+            <path d="M27 32 C42 42, 58 42, 73 32" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M22 50 C40 50, 60 50, 78 50" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M27 68 C42 58, 58 58, 73 68" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M32 27 C42 42, 42 58, 32 73" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M50 22 C50 40, 50 60, 50 78" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M68 27 C58 42, 58 58, 68 73" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="4" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Сәукеле',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Uki feather on top -->
+            <path d="M50 22 C44 14, 46 8, 50 6 C54 8, 56 14, 50 22 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <path d="M50 22 C40 16, 38 11, 42 10" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+            <path d="M50 22 C60 16, 62 11, 58 10" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+            <!-- Tall cone hat -->
+            <path d="M50 20 L74 78 L26 78 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Fur trim -->
+            <rect x="22" y="75" width="56" height="11" rx="5.5" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+            <!-- Gold ornaments & jewels -->
+            <path d="M38 56 C44 48, 56 48, 62 56" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="50" cy="40" r="4" fill="#38BDF8" stroke="#FDE047" stroke-width="2"/>
+            <circle cx="50" cy="64" r="4.5" fill="#FDE047" stroke="#B45309" stroke-width="1.5"/>
+            <!-- Side pearl strings (zhaktau) -->
+            <path d="M26 78 L23 92 M74 78 L77 92" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Торсық',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Leather flask (Torsyk) -->
+            <rect x="43" y="14" width="14" height="10" rx="3" fill="#78350F"/>
+            <path d="M44 24 L56 24 L57 36 C68 38, 82 32, 84 42 C86 52, 76 58, 76 68 C76 80, 65 88, 50 88 C35 88, 24 80, 24 68 C24 58, 14 52, 16 42 C18 32, 32 38, 43 36 Z" fill="#B45309" stroke="#78350F" stroke-width="2.5"/>
+            <!-- Ornate medallion -->
+            <circle cx="50" cy="64" r="15" fill="#D97706" stroke="#FDE68A" stroke-width="2"/>
+            <path d="M50 54 C54 58, 54 64, 50 74 C46 64, 46 58, 50 54 Z" fill="#FDE68A"/>
+            <path d="M40 64 C44 60, 56 60, 60 64 C56 68, 44 68, 40 64 Z" fill="#FDE68A"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Қызғалдақ',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Steppe Tulip -->
+            <path d="M50 56 L50 88" stroke="#15803D" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M50 82 C34 80, 26 68, 28 56 C38 62, 44 70, 50 82 Z" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+            <path d="M50 82 C66 80, 74 68, 72 56 C62 62, 56 70, 50 82 Z" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+            <!-- Red & Gold Petals -->
+            <path d="M50 16 C62 28, 62 46, 50 58 C38 46, 38 28, 50 16 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+            <path d="M32 24 C32 44, 38 56, 50 58 C44 46, 42 32, 32 24 Z" fill="#F97316" stroke="#B91C1C" stroke-width="2"/>
+            <path d="M68 24 C68 44, 62 56, 50 58 C56 46, 58 32, 68 24 Z" fill="#F97316" stroke="#B91C1C" stroke-width="2"/>
+            <path d="M46 48 Q50 40 54 48" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Бүркіт',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soaring Steppe Golden Eagle -->
+            <path d="M50 38 C40 24, 20 20, 10 30 C16 38, 22 40, 18 46 C26 48, 34 48, 42 54 L46 66 L50 62 L54 66 L58 54 C66 48, 74 48, 82 46 C78 40, 84 38, 90 30 C80 20, 60 24, 50 38 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Tail feathers -->
+            <path d="M44 62 L38 80 L50 76 L62 80 L56 62 Z" fill="#D97706" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Eagle Head -->
+            <circle cx="50" cy="36" r="7" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+            <path d="M55 34 L61 37 L55 39 Z" fill="#92400E"/>
+            <circle cx="52" cy="35" r="1.4" fill="#451A03"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Алтын күн',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Kazakh Flag Sun with stylized wheat-grain rays -->
+            <circle cx="50" cy="50" r="20" fill="#FACC15" stroke="#D97706" stroke-width="2.5"/>
+            <circle cx="50" cy="50" r="14" fill="#FEF08A"/>
+            <g stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round">
+              <line x1="50" y1="12" x2="50" y2="23"/>
+              <line x1="50" y1="77" x2="50" y2="88"/>
+              <line x1="12" y1="50" x2="23" y2="50"/>
+              <line x1="77" y1="50" x2="88" y2="50"/>
+              <line x1="23" y1="23" x2="31" y2="31"/>
+              <line x1="69" y1="69" x2="77" y2="77"/>
+              <line x1="77" y1="23" x2="69" y2="31"/>
+              <line x1="31" y1="69" x2="23" y2="77"/>
+              <line x1="35" y1="15" x2="39" y2="25"/>
+              <line x1="65" y1="15" x2="61" y2="25"/>
+              <line x1="35" y1="85" x2="39" y2="75"/>
+              <line x1="65" y1="85" x2="61" y2="75"/>
+              <line x1="15" y1="35" x2="25" y2="39"/>
+              <line x1="85" y1="35" x2="75" y2="39"/>
+              <line x1="15" y1="65" x2="25" y2="61"/>
+              <line x1="85" y1="65" x2="75" y2="61"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        name: 'Тақия',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Feather -->
+            <path d="M50 32 C46 20, 50 12, 56 10 C58 18, 54 26, 50 32 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <!-- Dome of Takiya -->
+            <path d="M20 68 C20 42, 34 30, 50 30 C66 30, 80 42, 80 68 Z" fill="#0284C7" stroke="#0369A1" stroke-width="2.5"/>
+            <!-- Embroidered Rim -->
+            <rect x="17" y="64" width="66" height="14" rx="5" fill="#0369A1" stroke="#FBBF24" stroke-width="2.5"/>
+            <!-- Gold Kazakh ornament band -->
+            <path d="M26 71 C30 66, 36 66, 40 71 C44 76, 50 76, 54 71 C58 66, 64 66, 68 71 C71 74, 74 74, 76 71" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M40 50 C44 42, 56 42, 60 50" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="50" cy="52" r="3.5" fill="#FDE047"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Кесе',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Warm Tea Steam -->
+            <path d="M40 34 C38 28, 43 24, 41 18" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M50 32 C48 25, 53 20, 51 14" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M60 34 C58 28, 63 24, 61 18" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Traditional Kazakh Tea Bowl (Kese) -->
+            <path d="M18 44 C18 70, 32 80, 50 80 C68 80, 82 70, 82 44 Z" fill="#FFFDF8" stroke="#0284C7" stroke-width="2.8"/>
+            <ellipse cx="50" cy="44" rx="32" ry="7" fill="#D97706" stroke="#0284C7" stroke-width="2.5"/>
+            <!-- Base -->
+            <path d="M38 79 L36 86 L64 86 L62 79 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+            <!-- Blue & Gold Ornament on Bowl -->
+            <path d="M29 58 C34 52, 42 52, 45 58 C48 52, 56 52, 59 58 C62 52, 70 52, 72 58" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="50" cy="67" r="3" fill="#F59E0B"/>
+            <circle cx="38" cy="65" r="2.2" fill="#F59E0B"/>
+            <circle cx="62" cy="65" r="2.2" fill="#F59E0B"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Сандық',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Traditional Kazakh Ornate Chest (Sandyk) -->
+            <rect x="14" y="30" width="72" height="48" rx="6" fill="#991B1B" stroke="#7F1D1D" stroke-width="2.5"/>
+            <rect x="12" y="26" width="76" height="12" rx="4" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2.5"/>
+            <!-- Feet -->
+            <rect x="20" y="78" width="10" height="7" rx="2" fill="#78350F"/>
+            <rect x="70" y="78" width="10" height="7" rx="2" fill="#78350F"/>
+            <!-- Golden Decorative Frame -->
+            <rect x="22" y="44" width="56" height="26" rx="3" fill="#DC2626" stroke="#FBBF24" stroke-width="2.2"/>
+            <!-- Golden Lock & Oyu -->
+            <rect x="44" y="34" width="12" height="12" rx="2" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+            <circle cx="50" cy="40" r="2" fill="#78350F"/>
+            <path d="M30 57 C34 50, 42 50, 44 57 C42 64, 34 64, 30 57 Z" stroke="#FDE047" stroke-width="2"/>
+            <path d="M70 57 C66 50, 58 50, 56 57 C58 64, 66 64, 70 57 Z" stroke="#FDE047" stroke-width="2"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Бауырсақ',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Plate -->
+            <ellipse cx="50" cy="72" rx="38" ry="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+            <!-- Golden Puffy Bauyrsaks -->
+            <ellipse cx="34" cy="64" rx="14" ry="10" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+            <ellipse cx="64" cy="64" rx="14" ry="10" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+            <ellipse cx="49" cy="67" rx="15" ry="10" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+            <ellipse cx="40" cy="52" rx="13" ry="9" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+            <ellipse cx="60" cy="52" rx="13" ry="9" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+            <ellipse cx="50" cy="42" rx="13" ry="9" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+            <!-- Glossy highlights -->
+            <path d="M44 39 Q50 36 55 39" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M34 50 Q40 47 45 50" stroke="#FFFBEB" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Асық',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Traditional Golden Asyk -->
+            <path d="M30 24 C36 16, 46 20, 50 28 C54 20, 64 16, 70 24 C76 32, 72 44, 68 50 C72 58, 76 70, 68 78 C60 84, 54 76, 50 72 C46 76, 40 84, 32 78 C24 70, 28 58, 32 50 C28 44, 24 32, 30 24 Z" fill="#FDE047" stroke="#D97706" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M40 34 C46 42, 46 58, 40 66" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M60 34 C54 42, 54 58, 60 66" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="50" cy="50" rx="6" ry="10" fill="#F59E0B" opacity="0.5"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Қобыз',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Traditional Kazakh Kobyz -->
+            <path d="M50 14 C56 14, 58 20, 55 26 L54 46 C66 48, 74 56, 68 68 C64 76, 62 84, 50 86 C38 84, 36 76, 32 68 C26 56, 34 48, 46 46 L45 26 C42 20, 44 14, 50 14 Z" fill="#92400E" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Open upper scoop -->
+            <path d="M36 58 C40 50, 60 50, 64 58 C62 66, 38 66, 36 58 Z" fill="#451A03"/>
+            <!-- Leather lower resonator -->
+            <path d="M36 68 C40 64, 60 64, 64 68 C62 80, 38 80, 36 68 Z" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>
+            <!-- Strings -->
+            <line x1="48" y1="22" x2="48" y2="82" stroke="#FDE68A" stroke-width="1.3"/>
+            <line x1="52" y1="22" x2="52" y2="82" stroke="#FDE68A" stroke-width="1.3"/>
+            <!-- Bow -->
+            <path d="M22 72 Q50 56 80 62" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+            <line x1="22" y1="72" x2="80" y2="62" stroke="#FFFBEB" stroke-width="1.2"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Тұмар',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Triangular Kazakh Amulet (Tumar) -->
+            <path d="M50 18 L82 68 L18 68 Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M50 28 L72 62 L28 62 Z" fill="#38BDF8" stroke="#FDE047" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="50" cy="49" r="6" fill="#FDE047" stroke="#B45309" stroke-width="1.5"/>
+            <!-- Tassels -->
+            <line x1="24" y1="68" x2="24" y2="82" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="37" y1="68" x2="37" y2="84" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="50" y1="68" x2="50" y2="87" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="63" y1="68" x2="63" y2="84" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="76" y1="68" x2="76" y2="82" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="50" cy="16" r="4" fill="#FDE047" stroke="#B45309" stroke-width="1.8"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Тұлпар',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stylized Kazakh Horse (Tulpar) -->
+            <path d="M26 78 C28 60, 34 44, 46 32 L44 20 L53 26 C62 24, 70 30, 74 38 L82 48 C80 54, 74 56, 68 54 L60 48 C58 58, 60 68, 66 78 Z" fill="#D97706" stroke="#78350F" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Flowing Golden Mane -->
+            <path d="M44 30 C32 34, 24 44, 20 56 C28 52, 34 48, 38 42" fill="#FDE047" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M36 46 C26 52, 20 62, 18 72 C25 66, 30 62, 34 56" fill="#FBBF24" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Eye & Bridle -->
+            <circle cx="62" cy="36" r="2.2" fill="#451A03"/>
+            <path d="M72 44 L62 49" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Құман',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Traditional Golden Pitcher (Kuman) -->
+            <path d="M44 24 L56 24 L54 38 C66 44, 70 56, 66 68 C62 78, 38 78, 34 68 C30 56, 34 44, 46 38 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5"/>
+            <!-- Lid -->
+            <path d="M42 24 C45 16, 55 16, 58 24 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+            <circle cx="50" cy="14" r="3" fill="#FDE047" stroke="#B45309" stroke-width="1.8"/>
+            <!-- Spout -->
+            <path d="M64 58 C74 52, 80 42, 84 32 C78 36, 72 46, 66 48" fill="#F59E0B" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Handle -->
+            <path d="M42 36 C24 36, 20 56, 34 64" stroke="#B45309" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <!-- Base -->
+            <path d="M40 76 L36 85 L64 85 L60 76 Z" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+            <!-- Ornament -->
+            <circle cx="50" cy="56" r="6" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Қоржын',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Woven Kazakh Gift Bag (Korzhyn) -->
+            <path d="M34 32 C34 18, 66 18, 66 32" stroke="#991B1B" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <rect x="20" y="32" width="60" height="48" rx="8" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5"/>
+            <!-- Flap -->
+            <path d="M20 38 L50 56 L80 38 L80 32 L20 32 Z" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2"/>
+            <!-- Gold & Sky-Blue Woven Pattern -->
+            <path d="M26 68 L34 60 L42 68 L50 60 L58 68 L66 60 L74 68" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="46" r="4" fill="#38BDF8" stroke="#FDE047" stroke-width="2"/>
+            <!-- Bottom Tassels -->
+            <line x1="28" y1="80" x2="28" y2="88" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="50" y1="80" x2="50" y2="89" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="72" y1="80" x2="72" y2="88" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Алтын білезік',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Traditional Kazakh Silver/Gold Bracelet -->
+            <ellipse cx="50" cy="54" rx="34" ry="24" fill="#FDE68A" stroke="#D97706" stroke-width="8"/>
+            <ellipse cx="50" cy="54" rx="26" ry="16" fill="#FFFDF9" stroke="#B45309" stroke-width="2"/>
+            <!-- Turquoise & Coral Gems -->
+            <circle cx="50" cy="76" r="6" fill="#0EA5E9" stroke="#B45309" stroke-width="2"/>
+            <circle cx="32" cy="72" r="4.5" fill="#EF4444" stroke="#B45309" stroke-width="1.8"/>
+            <circle cx="68" cy="72" r="4.5" fill="#EF4444" stroke="#B45309" stroke-width="1.8"/>
+            <circle cx="50" cy="30" r="5" fill="#0EA5E9" stroke="#B45309" stroke-width="2"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Көк байрақ',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Kazakh Flag Motif -->
+            <line x1="20" y1="16" x2="20" y2="86" stroke="#B45309" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="20" cy="15" r="4" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/>
+            <path d="M22 22 C40 16, 62 28, 84 22 L84 60 C62 66, 40 54, 22 60 Z" fill="#0EA5E9" stroke="#0284C7" stroke-width="2"/>
+            <!-- Golden Sun & Ornament Stripe -->
+            <line x1="28" y1="26" x2="28" y2="54" stroke="#FDE047" stroke-width="3" stroke-dasharray="4 2"/>
+            <circle cx="55" cy="40" r="8" fill="#FDE047"/>
+            <path d="M44 48 C50 52, 60 52, 66 48" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Жетіген',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Traditional 7-string Zhetigen -->
+            <g transform="rotate(-18 50 50)">
+              <rect x="12" y="36" width="76" height="28" rx="6" fill="#B45309" stroke="#78350F" stroke-width="2.5"/>
+              <rect x="18" y="40" width="64" height="20" rx="3" fill="#FDE68A"/>
+              <!-- Strings -->
+              <line x1="18" y1="44" x2="82" y2="44" stroke="#92400E" stroke-width="1.2"/>
+              <line x1="18" y1="48" x2="82" y2="48" stroke="#92400E" stroke-width="1.2"/>
+              <line x1="18" y1="52" x2="82" y2="52" stroke="#92400E" stroke-width="1.2"/>
+              <line x1="18" y1="56" x2="82" y2="56" stroke="#92400E" stroke-width="1.2"/>
+              <!-- Asyk Bridges -->
+              <circle cx="32" cy="44" r="2.2" fill="#D97706"/>
+              <circle cx="44" cy="48" r="2.2" fill="#D97706"/>
+              <circle cx="56" cy="52" r="2.2" fill="#D97706"/>
+              <circle cx="68" cy="56" r="2.2" fill="#D97706"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        name: 'Қамшы',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ornate Kazakh Kamshy -->
+            <path d="M22 78 L54 46" stroke="#92400E" stroke-width="7" stroke-linecap="round"/>
+            <path d="M30 70 L46 54" stroke="#FBBF24" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/>
+            <path d="M54 46 C64 36, 74 22, 82 28 C88 33, 76 48, 84 60" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <circle cx="22" cy="78" r="5" fill="#FDE047" stroke="#92400E" stroke-width="2"/>
+          </svg>
+        `
+      },
+      {
+        name: 'Оюлы кілем',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Kazakh Syrmak / Tekemet Carpet -->
+            <rect x="20" y="18" width="60" height="64" rx="4" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2.5"/>
+            <rect x="27" y="25" width="46" height="50" rx="2" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.2"/>
+            <!-- Central Diamond Ornament -->
+            <path d="M50 32 L64 50 L50 68 L36 50 Z" fill="#0284C7" stroke="#F59E0B" stroke-width="2"/>
+            <circle cx="50" cy="50" r="6" fill="#FDE047"/>
+            <!-- Fringe -->
+            <path d="M24 14 V18 M34 14 V18 M44 14 V18 M56 14 V18 M66 14 V18 M76 14 V18" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 82 V86 M34 82 V86 M44 82 V86 M56 82 V86 M66 82 V86 M76 82 V86" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. PSYCHOLOGICAL AFFIRMATIONS (Психологиялық ахуал)
+     *    Positive, uplifting Kazakh messages for classroom motivation.
+     * =========================================================================
+     */
+    const AFFIRMATIONS = [
+      'Сен ақылдысың! Бүгінгі сабақта өз қабілетіңді көрсет!',
+      'Сенің қолыңнан бәрі келеді! Бүгін үлкен жетістікке жетесің!',
+      'Күлкің күндей жарқырасын! Бүгінгі сабақ сәттілік әкелсін!',
+      'Сен нағыз көшбасшысың! Тобыңды бірге жеңіске жетеле!',
+      'Білімге деген құштарлығың сені биік белестерге жеткізсін!',
+      'Достарыңа көмектесіп, ауызбіршілікпен керемет нәтиже көрсет!',
+      'Сенің ойларың ерекше! Бүгін тамаша идеялар айтасың!',
+      'Жарайсың! Бүгінгі сабақтың жарқын жұлдызы — сенсің!',
+      'Зерек әрі сабырлы бол, сонда барлық сұраққа дұрыс жауап бересің!',
+      'Талабың таудай болсын! Бүгін көп жаңа білім меңгересің!',
+      'Сен өте мейірімдісің! Сыныпқа жылулық пен қуаныш сыйлайсың!',
+      'Қиындықтан қорықпа, сен кез келген тапсырманы оңай шешесің!',
+      'Бүгін сен үшін ерекше әрі өте қызықты сабақ болады!',
+      'Өзіңе сен! Сенің бойыңда үлкен дарын мен қабілет бар!',
+      'Алғырлығың мен шапшаңдығың бүгін бәрін таңғалдырады!',
+      'Тобыңмен бірлесіп жұмыс істеу саған шабыт сыйласын!',
+      'Әрбір қадамың сәтті болсын, алғыр да білімді жас өрен!',
+      'Сенің зейінің мен еңбекқорлығың — жеңістің басты кілті!',
+      'Керемет көңіл-күймен сабақты баста! Саған сәттілік тілеймін!',
+      'Сенің жауаптарың бүгін бәрінен де озық әрі нақты болады!',
+      'Жүрегің кең, ойың ұшқыр болсын! Тек алға ұмтыл!',
+      'Бүгінгі сабақта жаңа достармен керемет нәтижеге жет!',
+      'Білім теңізінде еркін жүз! Сен өте мықты әрі таланттысың!',
+      'Сенің ізденімпаздығың әрқашан мақтауға тұрарлық!',
+      'Ақылың мен тапқырлығың бүгін тобыңа үлкен көмек болады!'
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & WEB AUDIO SOUND EFFECT
+     * =========================================================================
+     */
+    const state = {
+      groupCount: 4,
+      perGroup: 5,
+      cards: [],
+      openedCount: 0,
+      soundEnabled: true,
+      audioCtx: null
+    };
+
+    // DOM Elements
+    const groupCountInput = document.getElementById('groupCountInput');
+    const perGroupInput = document.getElementById('perGroupInput');
+    const totalStudentsBadge = document.getElementById('totalStudentsBadge');
+    const progressText = document.getElementById('progressText');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
+
+    // Modal Elements
+    const resultModal = document.getElementById('resultModal');
+    const modalCard = document.getElementById('modalCard');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalIconWrapper = document.getElementById('modalIconWrapper');
+    const modalIconName = document.getElementById('modalIconName');
+    const modalGroupTitle = document.getElementById('modalGroupTitle');
+    const modalAffirmation = document.getElementById('modalAffirmation');
+    const sparklesContainer = document.getElementById('sparklesContainer');
+
+    /**
+     * Plays a gentle, pleasant Kazakh-inspired pentatonic chime using Web Audio API
+     */
+    function playGentleChime() {
+      if (!state.soundEnabled) return;
+      try {
+        if (!state.audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioContext();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+
+        const now = state.audioCtx.currentTime;
+        // Pleasant bright triad notes (D5, F#5, A5)
+        const notes = [587.33, 739.99, 880.0];
+        notes.forEach((freq, idx) => {
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.065 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.45);
+
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.48);
+        });
+      } catch (err) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    /**
+     * Fisher-Yates shuffle helper
+     */
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Generates a fresh shuffled deck of cards based on groupCount & perGroup
+     */
+    function initGame() {
+      const total = state.groupCount * state.perGroup;
+      state.openedCount = 0;
+
+      // Update total badge
+      totalStudentsBadge.textContent = `${total} оқушы`;
+      updateProgress();
+
+      // Build balanced group assignments: [1,1,1..., 2,2,2..., ...]
+      let groupAssignments = [];
+      for (let g = 1; g <= state.groupCount; g++) {
+        for (let p = 0; p < state.perGroup; p++) {
+          groupAssignments.push(g);
+        }
+      }
+      groupAssignments = shuffleArray(groupAssignments);
+
+      // Prepare icons (keep the 3 signature icons from image 3 always included first, then shuffle rest)
+      const signatureIcons = KAZAKH_ICONS.slice(0, 3);
+      const otherIcons = shuffleArray(KAZAKH_ICONS.slice(3));
+      const iconPool = shuffleArray([...signatureIcons, ...otherIcons]);
+
+      // Prepare shuffled affirmations
+      const shuffledAffirmations = shuffleArray(AFFIRMATIONS);
+
+      state.cards = [];
+      for (let i = 0; i < total; i++) {
+        const icon = iconPool[i % iconPool.length];
+        const affirmation = shuffledAffirmations[i % shuffledAffirmations.length];
+        state.cards.push({
+          id: i + 1,
+          group: groupAssignments[i],
+          icon: icon,
+          affirmation: affirmation,
+          opened: false
+        });
+      }
+
+      renderCards();
+    }
+
+    /**
+     * Updates the opened cards counter text
+     */
+    function updateProgress() {
+      const total = state.groupCount * state.perGroup;
+      progressText.textContent = `Ашылған белгілер: ${state.openedCount} / ${total}`;
+    }
+
+    /**
+     * Renders all cards into the responsive grid
+     */
+    function renderCards() {
+      cardsGrid.innerHTML = '';
+
+      state.cards.forEach((card, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `icon-card rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 ${card.opened ? 'opened' : ''}`;
+        btn.setAttribute('aria-label', `${card.id}-белгі: ${card.icon.name}`);
+        btn.dataset.index = index;
+
+        btn.innerHTML = `
+          <div class="card-svg w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center transition-all duration-300">
+            ${card.icon.svg}
+          </div>
+          <span class="card-number text-base sm:text-lg font-black text-amber-950 transition-colors">
+            ${card.id}
+          </span>
+        `;
+
+        btn.addEventListener('click', () => handleCardClick(index, btn));
+        cardsGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Handles clicking an unopened card
+     */
+    function handleCardClick(index, cardElement) {
+      const card = state.cards[index];
+      if (!card || card.opened) return;
+
+      card.opened = true;
+      state.openedCount += 1;
+      cardElement.classList.add('opened');
+      cardElement.disabled = true;
+
+      updateProgress();
+      playGentleChime();
+      openModal(card);
+    }
+
+    /**
+     * Generates floating sparkles around the modal backdrop
+     */
+    function createSparkles() {
+      sparklesContainer.innerHTML = '';
+      const positions = [
+        { top: '12%', left: '18%', size: 18, delay: '0s' },
+        { top: '18%', left: '78%', size: 22, delay: '0.4s' },
+        { top: '32%', left: '12%', size: 14, delay: '0.9s' },
+        { top: '44%', left: '84%', size: 20, delay: '0.2s' },
+        { top: '70%', left: '16%', size: 22, delay: '0.6s' },
+        { top: '76%', left: '80%', size: 16, delay: '1.1s' },
+        { top: '85%', left: '48%', size: 14, delay: '0.5s' },
+        { top: '14%', left: '54%', size: 16, delay: '0.8s' }
+      ];
+
+      positions.forEach((pos) => {
+        const star = document.createElement('div');
+        star.className = 'sparkle-star text-amber-300';
+        star.style.top = pos.top;
+        star.style.left = pos.left;
+        star.style.animationDelay = pos.delay;
+        star.innerHTML = `
+          <svg width="${pos.size}" height="${pos.size}" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+          </svg>
+        `;
+        sparklesContainer.appendChild(star);
+      });
+    }
+
+    /**
+     * Opens the result modal with the student's assigned group & affirmation
+     */
+    function openModal(card) {
+      modalIconWrapper.innerHTML = card.icon.svg;
+      modalIconName.textContent = card.icon.name;
+      modalGroupTitle.textContent = `${card.group}-топ`;
+      modalAffirmation.textContent = card.affirmation;
+
+      createSparkles();
+
+      // Re-trigger pop-in animation cleanly
+      modalCard.classList.remove('modal-card-animate');
+      void modalCard.offsetWidth;
+      modalCard.classList.add('modal-card-animate');
+
+      resultModal.classList.remove('hidden');
+      resultModal.classList.add('flex');
+    }
+
+    /**
+     * Closes the result modal
+     */
+    function closeModal() {
+      resultModal.classList.add('hidden');
+      resultModal.classList.remove('flex');
+    }
+
+    /**
+     * Clamps numeric input values and re-initializes the board
+     */
+    function updateSettings(newGroups, newPerGroup) {
+      const clampedGroups = Math.max(2, Math.min(10, parseInt(newGroups, 10) || 4));
+      const clampedPerGroup = Math.max(1, Math.min(12, parseInt(newPerGroup, 10) || 5));
+
+      state.groupCount = clampedGroups;
+      state.perGroup = clampedPerGroup;
+
+      groupCountInput.value = clampedGroups;
+      perGroupInput.value = clampedPerGroup;
+
+      initGame();
+    }
+
+    // Event Listeners for Controls
+    document.getElementById('decGroupsBtn').addEventListener('click', () => {
+      updateSettings(state.groupCount - 1, state.perGroup);
+    });
+    document.getElementById('incGroupsBtn').addEventListener('click', () => {
+      updateSettings(state.groupCount + 1, state.perGroup);
+    });
+    document.getElementById('decPerGroupBtn').addEventListener('click', () => {
+      updateSettings(state.groupCount, state.perGroup - 1);
+    });
+    document.getElementById('incPerGroupBtn').addEventListener('click', () => {
+      updateSettings(state.groupCount, state.perGroup + 1);
+    });
+
+    groupCountInput.addEventListener('change', (e) => {
+      updateSettings(e.target.value, state.perGroup);
+    });
+    perGroupInput.addEventListener('change', (e) => {
+      updateSettings(state.groupCount, e.target.value);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      closeModal();
+      initGame();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundOnIcon.classList.toggle('hidden', !state.soundEnabled);
+      soundOffIcon.classList.toggle('hidden', state.soundEnabled);
+    });
+
+    // Modal closing interactions
+    closeModalBtn.addEventListener('click', closeModal);
+    resultModal.addEventListener('click', (e) => {
+      if (e.target === resultModal) {
+        closeModal();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !resultModal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', initGame);
+  </script>
+</body>
+</html>
