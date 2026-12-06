@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Махамбет мұрасы – ерлік пен елдіктің үні</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js дыбыстық эффектілер үшін -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Қазақ кириллицасын толық қолдайтын тарихи және заманауи қаріптер -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold-light: #fff2b2;
+      --gold-main: #e6b84c;
+      --gold-deep: #a8791e;
+      --navy-dark: #050f21;
+      --navy-mid: #0c2244;
+      --sky-blue: #164078;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--navy-dark);
+      font-family: 'Montserrat', sans-serif;
+      color: #fdf8eb;
+    }
+
+    .font-epic {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* 16:9 проектор және интерактивті тақтаға бейімделген басты сахна */
+    #stage-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 85%, #1d4e89 0%, #0b2042 45%, #040c1a 100%);
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Алтын күн сәулелерінің айналу анимациясы */
+    .sun-rays {
+      position: absolute;
+      bottom: -35%;
+      left: 50%;
+      width: 150vmax;
+      height: 150vmax;
+      transform: translateX(-50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(246, 204, 102, 0.11) 0deg 8deg,
+        transparent 8deg 20deg
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 65%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 65%);
+      animation: rotateRays 90s linear infinite;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    @keyframes rotateRays {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    /* Қазақ даласының төменгі силуэті */
+    .steppe-horizon {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 28vh;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Алтын қазақы ою-өрнек жақтауы */
+    .ornament-frame {
+      position: absolute;
+      inset: 14px;
+      border: 1.5px solid rgba(230, 184, 76, 0.38);
+      border-radius: 18px;
+      z-index: 6;
+      pointer-events: none;
+      box-shadow: inset 0 0 40px rgba(230, 184, 76, 0.08);
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      color: var(--gold-main);
+      opacity: 0.85;
+      filter: drop-shadow(0 0 8px rgba(230, 184, 76, 0.55));
+    }
+
+    .corner-tl { top: 6px; left: 6px; }
+    .corner-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+    .corner-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+    .corner-br { bottom: 6px; right: 6px; transform: scale(-1); }
+
+    /* Желбіреген ту мен батырлар анимациясы */
+    @keyframes flagWave {
+      0%, 100% { transform: skewY(0deg) scaleX(1); }
+      50% { transform: skewY(-4deg) scaleX(1.04); }
+    }
+    .animate-flag {
+      transform-origin: left center;
+      animation: flagWave 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: gentleFloat 4.5s ease-in-out infinite;
+    }
+
+    /* Алтын жазу эффектісі */
+    .gold-text {
+      background: linear-gradient(180deg, #fff8d6 0%, #f5cf6e 45%, #c58b25 85%, #8c5a0d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(230, 184, 76, 0.45));
+    }
+
+    /* Басты «ОЙЫНДЫ БАСТАУ» батырмасы */
+    .btn-epic {
+      position: relative;
+      background: linear-gradient(135deg, #f7d87c 0%, #d49a2a 50%, #9b6711 100%);
+      color: #091326;
+      border: 2px solid #fff0b8;
+      box-shadow: 0 10px 30px rgba(212, 154, 42, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .btn-epic::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -120%;
+      width: 65%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: rotate(25deg);
+      animation: shimmerBtn 3.4s infinite;
+    }
+
+    @keyframes shimmerBtn {
+      0% { left: -120%; }
+      45%, 100% { left: 160%; }
+    }
+
+    .btn-epic:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 16px 42px rgba(247, 216, 124, 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-epic:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    /* Сұрақ картасы — көне пергамент пен патша көгінің үйлесімі */
+    .manuscript-card {
+      background: linear-gradient(160deg, rgba(14, 34, 68, 0.92) 0%, rgba(7, 19, 41, 0.95) 100%);
+      border: 2px solid rgba(230, 184, 76, 0.65);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 0 35px rgba(230, 184, 76, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Жауап батырмалары */
+    .option-btn {
+      position: relative;
+      background: linear-gradient(145deg, rgba(20, 48, 92, 0.92) 0%, rgba(10, 26, 54, 0.96) 100%);
+      border: 2px solid rgba(230, 184, 76, 0.48);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 240, 190, 0.22);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.015);
+      border-color: #f7d87c;
+      background: linear-gradient(145deg, rgba(31, 70, 130, 0.95) 0%, rgba(16, 40, 80, 0.98) 100%);
+      box-shadow: 0 12px 28px rgba(230, 184, 76, 0.32), inset 0 0 18px rgba(247, 216, 124, 0.16);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .option-btn.correct-selected {
+      background: linear-gradient(135deg, #1b6b3a 0%, #0f4424 100%) !important;
+      border-color: #ffe285 !important;
+      box-shadow: 0 0 35px rgba(246, 204, 102, 0.8), 0 0 18px rgba(52, 211, 153, 0.7) !important;
+      transform: scale(1.03);
+    }
+
+    .option-btn.wrong-selected {
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.72) 0%, rgba(69, 10, 10, 0.82) 100%) !important;
+      border-color: rgba(248, 113, 113, 0.75) !important;
+      opacity: 0.6;
+      animation: shakeWrong 0.45s ease-in-out;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* Кітап ашылу 3D анимациясы */
+    #book-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(12, 32, 68, 0.95) 0%, rgba(4, 10, 24, 0.99) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #book-transition.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .book-3d {
+      position: relative;
+      width: 240px;
+      height: 310px;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+
+    .book-cover-left, .book-cover-right {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px 16px 16px 6px;
+      border: 4px solid #e6b84c;
+      background: linear-gradient(145deg, #1b3b6f 0%, #0b1c3a 100%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 25px rgba(230, 184, 76, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-origin: left center;
+      transition: transform 1.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .book-pages {
+      position: absolute;
+      inset: 8px;
+      border-radius: 4px 12px 12px 4px;
+      background: linear-gradient(90deg, #e7d5a8 0%, #fdf4d7 45%, #e4cf9b 100%);
+      box-shadow: inset 0 0 20px rgba(120, 82, 20, 0.35);
+    }
+
+    .book-light-burst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffe680 35%, rgba(230, 184, 76, 0) 72%);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 1.1s ease-out, opacity 1.1s ease-out;
+    }
+
+    #book-transition.opening .book-cover-right {
+      transform: rotateY(-155deg);
+    }
+
+    #book-transition.opening .book-light-burst {
+      transform: translate(-50%, -50%) scale(26);
+      opacity: 1;
+    }
+
+    .flying-letter {
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      color: #fff3b0;
+      text-shadow: 0 0 18px #f5b938, 0 0 32px #ffffff;
+      pointer-events: none;
+      animation: floatLetter 1.7s ease-out forwards;
+    }
+
+    @keyframes floatLetter {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.6) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* Дұрыс жауап жарқырауы және шауып өтетін тұлпар */
+    #correct-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #correct-overlay.show {
+      opacity: 1;
+    }
+
+    .gold-flash-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255, 229, 127, 0.42) 0%, rgba(230, 184, 76, 0.14) 45%, transparent 75%);
+      animation: flashPulse 1.6s ease-out forwards;
+    }
+
+    @keyframes flashPulse {
+      0% { opacity: 0; transform: scale(0.7); }
+      25% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+
+    .galloping-horse-track {
+      position: absolute;
+      bottom: 8vh;
+      left: -35%;
+      width: 320px;
+      height: 180px;
+      z-index: 46;
+      filter: drop-shadow(0 0 22px rgba(255, 215, 100, 0.9));
+    }
+
+    #correct-overlay.show .galloping-horse-track {
+      animation: gallopAcross 1.85s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @keyframes gallopAcross {
+      0% { left: -30%; transform: translateY(0px) rotate(-2deg); }
+      20% { transform: translateY(-14px) rotate(1deg); }
+      40% { transform: translateY(2px) rotate(-2deg); }
+      60% { transform: translateY(-14px) rotate(1deg); }
+      80% { transform: translateY(2px) rotate(-2deg); }
+      100% { left: 118%; transform: translateY(-8px) rotate(0deg); }
+    }
+
+    /* Қате жауаптың жұмсақ қызыл ескертуі */
+    #wrong-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, transparent 42%, rgba(185, 28, 28, 0.42) 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #wrong-overlay.show {
+      opacity: 1;
+    }
+
+    /* Қорытынды экрандағы алтын сәуле мен шауып өтетін тұлпарлар */
+    .final-spotlight {
+      position: absolute;
+      top: -10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60vw;
+      height: 110vh;
+      background: linear-gradient(180deg, rgba(255, 232, 148, 0.32) 0%, rgba(230, 184, 76, 0.08) 65%, transparent 100%);
+      clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+      pointer-events: none;
+      animation: spotlightPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes spotlightPulse {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+
+    .final-herd {
+      position: absolute;
+      bottom: 4vh;
+      left: -40%;
+      display: flex;
+      gap: 28px;
+      pointer-events: none;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 18px rgba(246, 204, 102, 0.75));
+      animation: finalGallopLoop 9s linear infinite;
+    }
+
+    @keyframes finalGallopLoop {
+      0% { left: -45%; }
+      100% { left: 120%; }
+    }
+
+    /* Кітаптың финалда жабылу анимациясы */
+    .closed-book-glow {
+      animation: bookSettle 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bookSettle {
+      0% { transform: scale(1.25) rotateY(-40deg); opacity: 0; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    /* Экрандар арасындағы ауысу */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 36px;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: scale(1);
+    }
+
+    /* Дыбыс батырмасы */
+    #sound-toggle {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      z-index: 60;
+      background: rgba(11, 28, 58, 0.82);
+      border: 1.5px solid rgba(230, 184, 76, 0.65);
+      color: #f7d87c;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+
+    #sound-toggle:hover {
+      background: rgba(25, 58, 112, 0.92);
+      transform: scale(1.06);
+      box-shadow: 0 0 18px rgba(230, 184, 76, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <!-- Динамикалық бөлшектер мен жұлдыздар кенебі -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Айналатын алтын күн сәулелері -->
+    <div class="sun-rays"></div>
+
+    <!-- Қазақ даласының төменгі көкжиегі және батырлар бейнелері -->
+    <div class="steppe-horizon">
+      <svg viewBox="0 0 1920 360" preserveAspectRatio="none" class="w-full h-full">
+        <defs>
+          <linearGradient id="horizonGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7c85c" stop-opacity="0.32" />
+            <stop offset="50%" stop-color="#0d264d" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#040c1b" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="hillDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0c2042" />
+            <stop offset="100%" stop-color="#030914" />
+          </linearGradient>
+        </defs>
+        <!-- Алтын шапақ -->
+        <ellipse cx="960" cy="240" rx="820" ry="180" fill="url(#horizonGlow)" />
+        <!-- Алыс таулар мен дала белестері -->
+        <path d="M0,250 Q240,165 520,215 T1060,195 T1560,210 T1920,175 L1920,360 L0,360 Z" fill="#091a36" opacity="0.85" />
+        <path d="M0,290 Q360,225 760,265 T1420,245 T1920,270 L1920,360 L0,360 Z" fill="url(#hillDark)" />
+      </svg>
+
+      <!-- Сол жақ батыр мен желбіреген ту силуэті -->
+      <svg viewBox="0 0 220 200" class="hidden md:block absolute bottom-2 left-6 w-40 lg:w-56 opacity-70 animate-float" style="filter: drop-shadow(0 0 12px rgba(247,216,124,0.3));">
+        <!-- Ту сабы -->
+        <line x1="112" y1="12" x2="112" y2="165" stroke="#e6b84c" stroke-width="3" />
+        <!-- Желбіреген ту -->
+        <path class="animate-flag" d="M113,18 Q155,10 198,28 Q162,48 190,62 Q145,56 113,64 Z" fill="rgba(230, 184, 76, 0.75)" />
+        <!-- Ат үстіндегі батыр силуэті -->
+        <path d="M45,168 C52,140 65,126 84,122 C90,104 98,92 104,88 C108,76 118,75 122,86 C128,96 126,112 135,120 C152,118 164,104 176,102 C184,100 192,108 184,116 C176,124 166,132 162,146 C168,158 175,168 172,175 L158,175 C154,164 148,156 138,155 C124,158 106,158 92,154 C84,162 80,170 76,176 L62,176 C65,165 68,156 64,150 C54,156 48,164 45,168 Z" fill="#061227" stroke="#e6b84c" stroke-width="1.5" />
+      </svg>
+
+      <!-- Оң жақ батыр мен тұлпар силуэті -->
+      <svg viewBox="0 0 220 200" class="hidden md:block absolute bottom-2 right-6 w-40 lg:w-56 opacity-70 animate-float" style="animation-delay: 1.4s; transform: scaleX(-1); filter: drop-shadow(0 0 12px rgba(247,216,124,0.3));">
+        <line x1="112" y1="15" x2="112" y2="165" stroke="#e6b84c" stroke-width="3" />
+        <path class="animate-flag" d="M113,20 Q152,14 192,30 Q158,48 182,60 Q142,54 113,62 Z" fill="rgba(56, 152, 236, 0.72)" stroke="#e6b84c" stroke-width="1" />
+        <path d="M45,168 C52,140 65,126 84,122 C90,104 98,92 104,88 C108,76 118,75 122,86 C128,96 126,112 135,120 C152,118 164,104 176,102 C184,100 192,108 184,116 C176,124 166,132 162,146 C168,158 175,168 172,175 L158,175 C154,164 148,156 138,155 C124,158 106,158 92,154 C84,162 80,170 76,176 L62,176 C65,165 68,156 64,150 C54,156 48,164 45,168 Z" fill="#061227" stroke="#e6b84c" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <!-- Алтын қазақы ою-өрнек жақтауы -->
+    <div class="ornament-frame">
+      <!-- 4 бұрыштағы қошқар мүйіз оюы -->
+      <svg class="corner-ornament corner-tl" viewBox="0 0 100 100" fill="none">
+        <path d="M8,92 L8,24 C8,14 14,8 24,8 L92,8" stroke="currentColor" stroke-width="3" />
+        <path d="M18,72 C18,52 34,48 34,36 C34,26 24,22 20,28 C17,33 23,38 28,35" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M72,18 C52,18 48,34 36,34 C26,34 22,24 28,20 C33,17 38,23 35,28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="4" fill="currentColor" />
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 100 100" fill="none">
+        <path d="M8,92 L8,24 C8,14 14,8 24,8 L92,8" stroke="currentColor" stroke-width="3" />
+        <path d="M18,72 C18,52 34,48 34,36 C34,26 24,22 20,28 C17,33 23,38 28,35" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M72,18 C52,18 48,34 36,34 C26,34 22,24 28,20 C33,17 38,23 35,28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="4" fill="currentColor" />
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 100 100" fill="none">
+        <path d="M8,92 L8,24 C8,14 14,8 24,8 L92,8" stroke="currentColor" stroke-width="3" />
+        <path d="M18,72 C18,52 34,48 34,36 C34,26 24,22 20,28 C17,33 23,38 28,35" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M72,18 C52,18 48,34 36,34 C26,34 22,24 28,20 C33,17 38,23 35,28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="4" fill="currentColor" />
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 100 100" fill="none">
+        <path d="M8,92 L8,24 C8,14 14,8 24,8 L92,8" stroke="currentColor" stroke-width="3" />
+        <path d="M18,72 C18,52 34,48 34,36 C34,26 24,22 20,28 C17,33 23,38 28,35" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M72,18 C52,18 48,34 36,34 C26,34 22,24 28,20 C33,17 38,23 35,28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="4" fill="currentColor" />
+      </svg>
+    </div>
+
+    <!-- Дыбысты қосу / өшіру батырмасы -->
+    <button id="sound-toggle" class="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm md:text-base font-bold cursor-pointer" title="Дыбысты қосу / өшіру">
+      <span id="sound-icon">🔊</span>
+      <span id="sound-label" class="hidden sm:inline">Дыбыс: Қосулы</span>
+    </button>
+
+    <!-- =========================================================
+         1-ЭКРАН: БАСТЫ БЕТ
+    ========================================================= -->
+    <section id="start-screen" class="screen active text-center">
+      <div class="max-w-5xl w-full flex flex-col items-center justify-center gap-4 md:gap-6 px-4">
+        <!-- Тақырып белгісі -->
+        <div class="inline-flex items-center gap-3 px-6 py-2 rounded-full border border-amber-400/50 bg-slate-900/65 backdrop-blur-md shadow-lg">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
+          <span class="text-xs sm:text-sm md:text-base tracking-widest uppercase font-semibold text-amber-200">
+            Махамбет мұрасы – ерлік пен елдіктің үні
+          </span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
+        </div>
+
+        <!-- Көне ашық кітап, қауырсын қалам және сиясауыт бейнесі -->
+        <div class="relative flex items-center justify-center my-1 animate-float">
+          <svg viewBox="0 0 320 135" class="w-56 sm:w-72 md:w-80 drop-shadow-[0_12px_28px_rgba(230,184,76,0.45)]">
+            <defs>
+              <linearGradient id="pageGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d8b979" />
+                <stop offset="50%" stop-color="#fff4d2" />
+                <stop offset="100%" stop-color="#c9a55c" />
+              </linearGradient>
+              <radialGradient id="bookGlow" cx="50%" cy="60%" r="50%">
+                <stop offset="0%" stop-color="#ffe787" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#ffe787" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <!-- Кітаптан таралған алтын сәуле -->
+            <ellipse cx="160" cy="70" rx="130" ry="55" fill="url(#bookGlow)" />
+            <!-- Ашық кітап мұқабасы -->
+            <path d="M35,98 Q100,82 160,104 Q220,82 285,98 L295,114 Q222,98 160,118 Q98,98 25,114 Z" fill="#0e2954" stroke="#e6b84c" stroke-width="2.5" />
+            <!-- Сол жақ бет -->
+            <path d="M44,92 Q102,74 158,96 L158,42 Q102,24 44,44 Z" fill="url(#pageGrad)" stroke="#b3842d" stroke-width="1.5" />
+            <!-- Оң жақ бет -->
+            <path d="M162,96 Q218,74 276,92 L276,44 Q218,24 162,42 Z" fill="url(#pageGrad)" stroke="#b3842d" stroke-width="1.5" />
+            <!-- Қолжазба жолдары -->
+            <g stroke="#7a541a" stroke-width="1.5" opacity="0.65">
+              <line x1="60" y1="54" x2="142" y2="54" />
+              <line x1="60" y1="64" x2="136" y2="64" />
+              <line x1="60" y1="74" x2="144" y2="74" />
+              <line x1="178" y1="54" x2="258" y2="54" />
+              <line x1="178" y1="64" x2="250" y2="64" />
+              <line x1="178" y1="74" x2="260" y2="74" />
+            </g>
+            <!-- Сиясауыт -->
+            <rect x="266" y="88" width="22" height="22" rx="5" fill="#132c52" stroke="#f2cb68" stroke-width="2" />
+            <rect x="271" y="82" width="12" height="6" rx="2" fill="#e6b84c" />
+            <!-- Қауырсын қалам -->
+            <path d="M277,85 C284,56 300,34 312,14 C296,20 278,34 271,56 C268,66 271,78 277,85 Z" fill="#fff3cc" stroke="#d49a2a" stroke-width="1.5" />
+            <line x1="277" y1="88" x2="306" y2="20" stroke="#9e6d17" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <!-- Басты атау -->
+        <h1 class="font-epic gold-text text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-wider leading-none uppercase">
+          МАХАМБЕТ МҰРАСЫ
+        </h1>
+
+        <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-[0.22em] text-amber-100 uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+          ТАРИХИ-ӘДЕБИ САЙЫС
+        </h2>
+
+        <!-- Алтын бөлгіш сызық -->
+        <div class="flex items-center justify-center gap-4 w-full max-w-md my-1">
+          <div class="h-[2px] flex-1 bg-gradient-to-r from-transparent to-amber-400"></div>
+          <span class="text-amber-300 text-xl">✦</span>
+          <div class="h-[2px] flex-1 bg-gradient-to-l from-transparent to-amber-400"></div>
+        </div>
+
+        <!-- Ойынды бастау батырмасы -->
+        <button id="start-btn" class="btn-epic px-10 sm:px-14 py-4 sm:py-5 rounded-2xl text-xl sm:text-2xl md:text-3xl font-black tracking-wider uppercase cursor-pointer mt-2">
+          ОЙЫНДЫ БАСТАУ
+        </button>
+
+        <!-- Төменгі ұран -->
+        <p class="text-base sm:text-lg md:text-2xl font-semibold text-amber-200/95 tracking-wide mt-3 drop-shadow">
+          «10 сұрақ. 10 мүмкіндік. Бір тарихи жеңіс!»
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2-ЭКРАН: ВИКТОРИНА СҰРАҚТАРЫ
+    ========================================================= -->
+    <section id="quiz-screen" class="screen justify-between py-6 sm:py-8">
+      <!-- Жоғарғы прогресс және ұпай панелі -->
+      <header class="w-full max-w-6xl mx-auto mt-1 sm:mt-2 pr-14 sm:pr-44">
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3">
+          <div class="manuscript-card rounded-xl px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-amber-300/85 font-semibold">Сұрақ</span>
+            <span id="hud-current" class="text-lg sm:text-2xl font-black text-white">1 / 10</span>
+          </div>
+          <div class="manuscript-card rounded-xl px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-sky-300/90 font-semibold">Қалғаны</span>
+            <span id="hud-remaining" class="text-lg sm:text-2xl font-black text-sky-200">9</span>
+          </div>
+          <div class="manuscript-card rounded-xl px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-amber-300 font-semibold">Ұпай</span>
+            <span id="hud-score" class="text-lg sm:text-2xl font-black text-amber-300">0 / 10</span>
+          </div>
+        </div>
+
+        <!-- Алтын прогресс жолағы -->
+        <div class="w-full h-3 bg-slate-900/90 rounded-full border border-amber-400/40 overflow-hidden p-0.5">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-200 transition-all duration-700 shadow-[0_0_12px_rgba(246,204,102,0.8)]" style="width: 10%;"></div>
+        </div>
+      </header>
+
+      <!-- Орталық сұрақ және жауап нұсқалары -->
+      <main class="w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center gap-5 sm:gap-7 my-4">
+        <!-- Сұрақ карточкасы -->
+        <div class="manuscript-card rounded-3xl p-6 sm:p-8 md:p-10 text-center relative overflow-hidden">
+          <div class="inline-block px-4 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold tracking-widest uppercase mb-3">
+            <span id="question-badge">1-СҰРАҚ</span>
+          </div>
+          <h2 id="question-text" class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-snug drop-shadow">
+            Сұрақ жүктелуде...
+          </h2>
+        </div>
+
+        <!-- Жауап нұсқалары (2x2 тор) -->
+        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+          <!-- JS арқылы толтырылады -->
+        </div>
+      </main>
+
+      <!-- Төменгі тарихи тақырып жолы -->
+      <footer class="text-center text-xs sm:text-sm text-amber-200/75 tracking-widest uppercase font-semibold pb-1">
+        Махамбет мұрасы – ерлік пен елдіктің үні
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         3-ЭКРАН: ҚОРЫТЫНДЫ ФИНАЛ ЭКРАНЫ
+    ========================================================= -->
+    <section id="final-screen" class="screen text-center">
+      <!-- Жоғарыдан түскен алтын жарық сәулесі -->
+      <div class="final-spotlight"></div>
+
+      <!-- Дала бойымен шауып өтетін тұлпарлар үйірі -->
+      <div class="final-herd" aria-hidden="true">
+        <svg viewBox="0 0 240 130" class="w-44 sm:w-60">
+          <path d="M22,95 C38,72 68,62 96,60 C112,44 134,34 156,36 C168,26 184,26 192,38 C202,42 214,48 210,56 C200,62 186,62 178,70 C186,82 204,92 214,104 L198,108 C184,96 172,88 158,86 C138,88 112,86 92,84 C74,94 62,108 54,118 L38,114 C46,100 54,88 50,82 C38,86 28,92 22,95 Z" fill="#07152e" stroke="#f7d87c" stroke-width="2.5" />
+        </svg>
+        <svg viewBox="0 0 240 130" class="w-36 sm:w-48 mt-4">
+          <path d="M22,95 C38,72 68,62 96,60 C112,44 134,34 156,36 C168,26 184,26 192,38 C202,42 214,48 210,56 C200,62 186,62 178,70 C186,82 204,92 214,104 L198,108 C184,96 172,88 158,86 C138,88 112,86 92,84 C74,94 62,108 54,118 L38,114 C46,100 54,88 50,82 C38,86 28,92 22,95 Z" fill="#07152e" stroke="#f7d87c" stroke-width="2.5" />
+        </svg>
+        <svg viewBox="0 0 240 130" class="w-40 sm:w-52 -mt-2">
+          <path d="M22,95 C38,72 68,62 96,60 C112,44 134,34 156,36 C168,26 184,26 192,38 C202,42 214,48 210,56 C200,62 186,62 178,70 C186,82 204,92 214,104 L198,108 C184,96 172,88 158,86 C138,88 112,86 92,84 C74,94 62,108 54,118 L38,114 C46,100 54,88 50,82 C38,86 28,92 22,95 Z" fill="#07152e" stroke="#f7d87c" stroke-width="2.5" />
+        </svg>
+      </div>
+
+      <div class="relative z-20 max-w-4xl w-full flex flex-col items-center gap-4 sm:gap-6 px-4">
+        <!-- Жабылған көне кітап пен алтын сәуле -->
+        <div id="final-book-icon" class="closed-book-glow relative flex items-center justify-center">
+          <div class="w-28 h-36 sm:w-32 sm:h-40 rounded-r-xl rounded-l-md border-[3px] border-amber-300 bg-gradient-to-br from-blue-950 via-slate-900 to-blue-950 shadow-[0_0_45px_rgba(247,216,124,0.75)] flex flex-col items-center justify-center p-3">
+            <div class="w-full h-full border border-amber-400/60 rounded flex flex-col items-center justify-center gap-2">
+              <span class="text-3xl sm:text-4xl text-amber-300">✦</span>
+              <span class="font-epic text-xs sm:text-sm font-bold text-amber-200 tracking-widest uppercase">МАХАМБЕТ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Финалдық жеңіс жазуы -->
+        <h2 class="font-epic gold-text text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-wide leading-tight uppercase">
+          СЕН ТАРИХИ БІЛІМІҢДІ ДӘЛЕЛДЕДІҢ!
+        </h2>
+
+        <!-- Ұпай мен нәтиже карточкасы -->
+        <div class="manuscript-card rounded-3xl px-8 sm:px-14 py-6 sm:py-8 w-full max-w-2xl flex flex-col items-center gap-3">
+          <span class="text-sm sm:text-base uppercase tracking-[0.2em] text-amber-300 font-bold">Жинаған ұпайың</span>
+          <div id="final-score" class="text-5xl sm:text-6xl md:text-7xl font-black gold-text">
+            10 / 10
+          </div>
+          <p id="final-rank" class="text-lg sm:text-xl md:text-2xl font-bold text-amber-100 mt-1">
+            Дала данасы – Үздік тарихи жеңіс!
+          </p>
+          <p id="final-desc" class="text-sm sm:text-base text-slate-300 max-w-lg">
+            Махамбет Өтемісұлының ерлік рухы мен өшпес мұрасын терең меңгергеніңді көрсеттің!
+          </p>
+        </div>
+
+        <!-- Қайта ойнау батырмасы -->
+        <button id="restart-btn" class="btn-epic px-10 sm:px-14 py-4 rounded-2xl text-xl sm:text-2xl font-black tracking-wider uppercase cursor-pointer mt-2">
+          ҚАЙТА ОЙНАУ
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         КІТАП АШЫЛУ КИНЕМАТОГРАФИЯЛЫҚ ӨТПЕЛІ ЭКРАНЫ
+    ========================================================= -->
+    <div id="book-transition">
+      <div class="book-3d">
+        <div class="book-pages"></div>
+        <div class="book-cover-right">
+          <div class="w-4/5 h-4/5 border-2 border-amber-400/70 rounded-lg flex flex-col items-center justify-center p-4 text-center">
+            <span class="text-4xl text-amber-300 mb-3">✦</span>
+            <span class="font-epic text-2xl font-bold text-amber-200 tracking-widest">МАХАМБЕТ</span>
+            <span class="text-xs tracking-[0.25em] text-amber-300/80 mt-2 uppercase">МҰРАСЫ</span>
+          </div>
+        </div>
+        <div class="book-light-burst"></div>
+      </div>
+      <div id="flying-letters-layer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+    </div>
+
+    <!-- =========================================================
+         ДҰРЫС ЖАУАП ЭФФЕКТІСІ + ШАУЫП ӨТЕТІН ТҰЛПАР
+    ========================================================= -->
+    <div id="correct-overlay">
+      <div class="gold-flash-bg"></div>
+      <div class="relative z-50 text-center px-6 py-5 rounded-3xl bg-slate-950/75 border-2 border-amber-300 shadow-[0_0_60px_rgba(247,216,124,0.85)] backdrop-blur-md">
+        <div class="text-4xl sm:text-5xl mb-1">✨ ✦ ✨</div>
+        <div class="font-epic gold-text text-4xl sm:text-6xl md:text-7xl font-bold tracking-wider uppercase">
+          ДҰРЫС ЖАУАП!
+        </div>
+        <div id="correct-subtext" class="text-lg sm:text-2xl font-extrabold text-emerald-300 mt-1 tracking-wide">
+          +1 БАЛЛ! ТАРИХИ ЖЕҢІС!
+        </div>
+      </div>
+
+      <!-- Алға қарай шауып өтетін батыр тұлпары -->
+      <div class="galloping-horse-track">
+        <svg viewBox="0 0 280 150" class="w-full h-full">
+          <!-- Желбіреген ту -->
+          <line x1="150" y1="12" x2="132" y2="85" stroke="#ffe58f" stroke-width="3" />
+          <path d="M150,14 Q112,8 78,24 Q106,36 86,48 Q122,42 145,46 Z" fill="#f5b938" />
+          <!-- Шауып бара жатқан тұлпар мен батыр -->
+          <path d="M26,112 C48,86 78,76 112,72 C120,54 134,42 146,42 C156,42 160,54 162,64 C182,58 202,44 222,46 C236,48 248,58 242,68 C230,74 212,76 202,86 C214,98 236,108 250,122 L232,126 C214,114 198,104 182,102 C158,106 128,104 106,100 C88,112 72,126 62,138 L44,132 C54,118 64,104 58,96 C44,102 34,108 26,112 Z" fill="#091a38" stroke="#ffe58f" stroke-width="2.5" />
+          <!-- Алтын шаң іздері -->
+          <circle cx="28" cy="126" r="5" fill="#ffe58f" opacity="0.8" />
+          <circle cx="12" cy="134" r="3.5" fill="#f5b938" opacity="0.6" />
+          <circle cx="40" cy="138" r="4" fill="#fff2b2" opacity="0.7" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ҚАТЕ ЖАУАП ЕСКЕРТУ ЭФФЕКТІСІ
+    ========================================================= -->
+    <div id="wrong-overlay">
+      <div class="px-10 py-6 rounded-3xl bg-red-950/90 border-2 border-red-400/80 shadow-[0_0_50px_rgba(220,38,38,0.65)] text-center backdrop-blur-md">
+        <div class="font-epic text-4xl sm:text-6xl font-bold text-red-200 tracking-wider uppercase drop-shadow">
+          ҚАЙТА ОЙЛАН!
+        </div>
+        <div class="text-sm sm:text-lg font-semibold text-red-300/95 mt-2">
+          Тағы бір мүмкіндік – дұрыс жауапты таңда!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. СҰРАҚТАР БАЗАСЫ (10 сұрақ, әрқайсысы 1 балл, реті сақталады)
+       Ескерту: Өз сұрақтарыңызды дәл осы массивке оңай енгізе аласыз.
+    ========================================================================= */
+    const QUESTIONS = [
+      {
+        question: "Махамбет Өтемісұлы қай жылдары өмір сүрген?",
+        options: [
+          "1803–1846 жылдары",
+          "1791–1838 жылдары",
+          "1805–1852 жылдары",
+          "1798–1844 жылдары"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "Махамбет Өтемісұлы қай өңірде дүниеге келген?",
+        options: [
+          "Жетісу өңірінде",
+          "Бөкей ордасының Бекетай құмында",
+          "Сарыарқа даласында",
+          "Сыр бойында"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "1836–1838 жылдардағы ұлт-азаттық көтерілістің басшысы әрі Махамбеттің жан досы кім?",
+        options: [
+          "Сырым Датұлы",
+          "Кенесары Қасымұлы",
+          "Исатай Тайманұлы",
+          "Жанқожа Нұрмұхамедұлы"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "1836–1838 жылдардағы Бөкей ордасындағы көтеріліс кімнің саясатына қарсы бағытталды?",
+        options: [
+          "Жәңгір хан мен патша үкіметінің отарлық саясатына",
+          "Қоқан хандығының билігіне",
+          "Жоңғар шапқыншылығына",
+          "Бұхар әмірлігінің салығына"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "«Ереуіл атқа ер салмай, Егеулі найза қолға алмай...» деп басталатын Махамбеттің әйгілі өлеңі қалай аталады?",
+        options: [
+          "«Мұнар күн»",
+          "«Ереуіл атқа ер салмай»",
+          "«Мен, мен, мен едім»",
+          "«Қызғыш құс»"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "1838 жылы шілде айында Исатай Тайманұлы қай шайқаста ерлікпен қаза тапты?",
+        options: [
+          "Тастөбе шайқасында",
+          "Аңырақай шайқасында",
+          "Орбұлақ шайқасында",
+          "Ақбұлақ шайқасында"
+        ],
+        correctIndex: 3
+      },
+      {
+        question: "«Хан емессің, қасқырсың, Қара албасты басқырсың!» деген өткір жыр жолдары Махамбеттің қай өлеңінен алынған?",
+        options: [
+          "«Баймағамбет сұлтанға айтқаны»",
+          "«Жәңгірге»",
+          "«Тарланым»",
+          "«Соғыс»"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "Махамбет Өтемісұлы ақын әрі батыр ғана емес, тағы қай өнердің асқан шебері болған?",
+        options: [
+          "Күйшілік өнердің (домбырашы-композитор)",
+          "Зергерлік өнердің",
+          "Сәулет өнерінің",
+          "Суретшілік өнердің"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "«Ау, қызғыш құс, қызғыш құс! Қанатың қатты, мойның бос...» – бұл өлеңде ақын қандай сезімді бейнелейді?",
+        options: [
+          "Той-думанның қызығын",
+          "Аңшылық өнерінің сәнін",
+          "Туған елден, қоныстан айырылған мұң мен сағынышты",
+          "Көктемгі табиғаттың сұлулығын"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "Махамбет Өтемісұлының 200 жылдық мерейтойы ЮНЕСКО көлемінде қай жылы аталып өтті?",
+        options: [
+          "1995 жылы",
+          "2000 жылы",
+          "2003 жылы",
+          "2005 жылы"
+        ],
+        correctIndex: 2
+      }
+    ];
+
+    /* =========================================================================
+       2. ОЙЫН КҮЙІ (STATE)
+    ========================================================================= */
+    const state = {
+      currentIndex: 0,
+      score: 0,
+      soundEnabled: true,
+      isTransitioning: false,
+      wrongAttemptsOnCurrent: 0
+    };
+
+    const OPTION_LABELS = ["A", "Ә", "Б", "В"];
+
+    /* =========================================================================
+       3. DOM ЭЛЕМЕНТТЕРІ
+    ========================================================================= */
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const finalScreen = document.getElementById("final-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const soundToggleBtn = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundLabel = document.getElementById("sound-label");
+
+    const hudCurrent = document.getElementById("hud-current");
+    const hudRemaining = document.getElementById("hud-remaining");
+    const hudScore = document.getElementById("hud-score");
+    const progressBar = document.getElementById("progress-bar");
+    const questionBadge = document.getElementById("question-badge");
+    const questionText = document.getElementById("question-text");
+    const optionsGrid = document.getElementById("options-grid");
+
+    const bookTransition = document.getElementById("book-transition");
+    const flyingLettersLayer = document.getElementById("flying-letters-layer");
+    const correctOverlay = document.getElementById("correct-overlay");
+    const correctSubtext = document.getElementById("correct-subtext");
+    const wrongOverlay = document.getElementById("wrong-overlay");
+
+    const finalScoreEl = document.getElementById("final-score");
+    const finalRankEl = document.getElementById("final-rank");
+    const finalDescEl = document.getElementById("final-desc");
+
+    /* =========================================================================
+       4. TONE.JS ДЫБЫС СИНТЕЗАТОРЫ (СЫРТҚЫ ФАЙЛСЫЗ, 100% ЖҰМЫС ІСТЕЙДІ)
+    ========================================================================= */
+    let synthPoly = null;
+    let synthPluck = null;
+
+    async function initAudio() {
+      if (!state.soundEnabled) return;
+      try {
+        if (Tone.context.state !== "running") {
+          await Tone.start();
+        }
+        if (!synthPoly) {
+          synthPoly = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.02, decay: 0.25, sustain: 0.25, release: 1.1 }
+          }).toDestination();
+          synthPoly.volume.value = -8;
+
+          synthPluck = new Tone.Synth({
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.01, decay: 0.18, sustain: 0.05, release: 0.4 }
+          }).toDestination();
+          synthPluck.volume.value = -10;
+        }
+      } catch (err) {
+        console.warn("Audio init skipped:", err);
+      }
+    }
+
+    function playBookOpenSound() {
+      if (!state.soundEnabled || !synthPoly) return;
+      const now = Tone.now();
+      const notes = ["D4", "F#4", "A4", "B4", "D5", "F#5"];
+      notes.forEach((n, idx) => {
+        synthPoly.triggerAttackRelease(n, "8n", now + idx * 0.09);
+      });
+    }
+
+    function playCorrectSound() {
+      if (!state.soundEnabled || !synthPoly) return;
+      const now = Tone.now();
+      // Қазақ пентатоникасы рухындағы жеңіс аккорды
+      synthPoly.triggerAttackRelease("D4", "8n", now);
+      synthPoly.triggerAttackRelease("A4", "8n", now + 0.08);
+      synthPoly.triggerAttackRelease(["D5", "F#5", "A5"], "2n", now + 0.17);
+    }
+
+    function playWrongSound() {
+      if (!state.soundEnabled || !synthPluck) return;
+      const now = Tone.now();
+      synthPluck.triggerAttackRelease("G3", "16n", now);
+      synthPluck.triggerAttackRelease("E3", "8n", now + 0.12);
+    }
+
+    function playFinalFanfare() {
+      if (!state.soundEnabled || !synthPoly) return;
+      const now = Tone.now();
+      synthPoly.triggerAttackRelease(["D4", "A4"], "8n", now);
+      synthPoly.triggerAttackRelease(["E4", "B4"], "8n", now + 0.18);
+      synthPoly.triggerAttackRelease(["F#4", "D5"], "8n", now + 0.36);
+      synthPoly.triggerAttackRelease(["D4", "A4", "D5", "F#5", "A5"], "1n", now + 0.56);
+    }
+
+    /* =========================================================================
+       5. CANVAS АЛТЫН БӨЛШЕКТЕР ЖӘНЕ ЖЕҢІС ЖҰЛДЫЗДАРЫ
+    ========================================================================= */
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    const ambientParticles = [];
+    const burstParticles = [];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function createAmbientParticles() {
+      ambientParticles.length = 0;
+      const count = Math.min(75, Math.floor(window.innerWidth / 22));
+      for (let i = 0; i < count; i++) {
+        ambientParticles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.4 + 0.7,
+          vy: -(Math.random() * 0.45 + 0.15),
+          vx: (Math.random() - 0.5) * 0.3,
+          alpha: Math.random() * 0.65 + 0.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnGoldenBurst(cx = width / 2, cy = height / 2, count = 65) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 7 + 2.5;
+        burstParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: Math.random() * 5 + 2.5,
+          alpha: 1,
+          decay: Math.random() * 0.016 + 0.01,
+          isStar: Math.random() > 0.45,
+          color: Math.random() > 0.35 ? "#ffe58f" : "#ffffff",
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.14
+        });
+      }
+    }
+
+    function drawStar(x, y, spikes, outerR, innerR, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      let step = Math.PI / spikes;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const px = Math.cos(i * step) * r;
+        const py = Math.sin(i * step) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = "#f6cc66";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Қалқыған алтын тозаң бөлшектері
+      for (let p of ambientParticles) {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.phase) * 0.18;
+        p.phase += 0.015;
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 224, 130, ${p.alpha})`;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = "#f5c249";
+        ctx.fill();
+      }
+
+      // Жеңіс жұлдыздары мен жарқыраған ұшқындар
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.08;
+        b.alpha -= b.decay;
+        b.rotation += b.rotSpeed;
+
+        if (b.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        if (b.isStar) {
+          drawStar(b.x, b.y, 5, b.size * 1.5, b.size * 0.6, b.rotation, b.color, b.alpha);
+        } else {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.size * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = b.color;
+          ctx.globalAlpha = b.alpha;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "#f6cc66";
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    /* =========================================================================
+       6. КІТАП АШЫЛУ ЖӘНЕ ӘРІПТЕР ҰШУ АНИМАЦИЯСЫ
+    ========================================================================= */
+    function triggerBookOpeningTransition(onComplete) {
+      flyingLettersLayer.innerHTML = "";
+      bookTransition.classList.add("active");
+      bookTransition.classList.remove("opening");
+
+      setTimeout(() => {
+        bookTransition.classList.add("opening");
+        playBookOpenSound();
+        spawnGoldenBurst(width / 2, height / 2, 55);
+
+        // Кітап ішінен ұшып шығатын қазақ әріптері
+        const letters = ["М", "А", "Х", "А", "М", "Б", "Е", "Т", "Е", "Р", "Л", "І", "К", "Ұ", "Қ", "Ө", "Ғ"];
+        letters.forEach((char, idx) => {
+          const span = document.createElement("span");
+          span.className = "flying-letter";
+          span.textContent = char;
+          span.style.left = "50%";
+          span.style.top = "50%";
+          span.style.fontSize = `${Math.floor(Math.random() * 28 + 26)}px`;
+          const angle = (idx / letters.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+          const dist = Math.random() * 280 + 160;
+          span.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+          span.style.setProperty("--ty", `${Math.sin(angle) * dist - 60}px`);
+          span.style.setProperty("--rot", `${Math.floor((Math.random() - 0.5) * 60)}deg`);
+          span.style.animationDelay = `${idx * 0.04}s`;
+          flyingLettersLayer.appendChild(span);
+        });
+      }, 150);
+
+      setTimeout(() => {
+        onComplete();
+      }, 1350);
+
+      setTimeout(() => {
+        bookTransition.classList.remove("active", "opening");
+      }, 1850);
+    }
+
+    /* =========================================================================
+       7. ЭКРАНДАРДЫ БАСҚАРУ ЖӘНЕ СҰРАҚ КӨРСЕТУ
+    ========================================================================= */
+    function switchScreen(target) {
+      [startScreen, quizScreen, finalScreen].forEach(s => s.classList.remove("active"));
+      target.classList.add("active");
+    }
+
+    function updateHUD() {
+      const total = QUESTIONS.length;
+      const currentNum = state.currentIndex + 1;
+      const remaining = total - currentNum;
+
+      hudCurrent.textContent = `${currentNum} / ${total}`;
+      hudRemaining.textContent = `${remaining}`;
+      hudScore.textContent = `${state.score} / ${total}`;
+      progressBar.style.width = `${(currentNum / total) * 100}%`;
+    }
+
+    function renderQuestion() {
+      state.isTransitioning = false;
+      state.wrongAttemptsOnCurrent = 0;
+
+      const q = QUESTIONS[state.currentIndex];
+      updateHUD();
+
+      questionBadge.textContent = `${state.currentIndex + 1}-СҰРАҚ`;
+      questionText.textContent = q.question;
+      optionsGrid.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn rounded-2xl p-4 sm:p-6 flex items-center gap-4 cursor-pointer w-full";
+        btn.innerHTML = `
+          <span class="flex-shrink-0 w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-xl sm:text-2xl flex items-center justify-center shadow-md">
+            ${OPTION_LABELS[idx]}
+          </span>
+          <span class="text-base sm:text-xl md:text-2xl font-bold text-slate-50 leading-snug">
+            ${optText}
+          </span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       8. ЖАУАПТЫ ТЕКСЕРУ ЛОГИКАСЫ
+    ========================================================================= */
+    function handleAnswer(selectedIndex, btnElement) {
+      if (state.isTransitioning) return;
+
+      const q = QUESTIONS[state.currentIndex];
+
+      if (selectedIndex === q.correctIndex) {
+        // ДҰРЫС ЖАУАП!
+        state.isTransitioning = true;
+        btnElement.classList.add("correct-selected");
+
+        // Барлық батырмаларды уақытша бұғаттау
+        Array.from(optionsGrid.children).forEach(b => (b.disabled = true));
+
+        // 1 балл қосу
+        state.score += 1;
+        hudScore.textContent = `${state.score} / ${QUESTIONS.length}`;
+
+        correctSubtext.textContent = "+1 БАЛЛ! ТАРИХИ ЖЕҢІС!";
+        playCorrectSound();
+
+        // Жұлдыздар мен алтын сәулелер
+        spawnGoldenBurst(width * 0.5, height * 0.45, 85);
+        setTimeout(() => spawnGoldenBurst(width * 0.28, height * 0.35, 45), 250);
+        setTimeout(() => spawnGoldenBurst(width * 0.72, height * 0.35, 45), 420);
+
+        // Тұлпар шабуы және «ДҰРЫС ЖАУАП!» анимациясы
+        correctOverlay.classList.remove("show");
+        void correctOverlay.offsetWidth; // reflow
+        correctOverlay.classList.add("show");
+
+        setTimeout(() => {
+          correctOverlay.classList.remove("show");
+          if (state.currentIndex + 1 < QUESTIONS.length) {
+            state.currentIndex += 1;
+            renderQuestion();
+          } else {
+            showFinalScreen();
+          }
+        }, 2050);
+      } else {
+        // ҚАТЕ ЖАУАП — дұрыс жауап көрсетілмейді, қайта таңдау беріледі
+        state.wrongAttemptsOnCurrent += 1;
+        btnElement.classList.add("wrong-selected");
+        btnElement.disabled = true;
+
+        playWrongSound();
+        wrongOverlay.classList.add("show");
+        setTimeout(() => {
+          wrongOverlay.classList.remove("show");
+        }, 950);
+      }
+    }
+
+    /* =========================================================================
+       9. ҚОРЫТЫНДЫ ФИНАЛ ЭКРАНЫ
+    ========================================================================= */
+    function showFinalScreen() {
+      switchScreen(finalScreen);
+      playFinalFanfare();
+
+      const total = QUESTIONS.length;
+      finalScoreEl.textContent = `${state.score} / ${total} БАЛЛ`;
+
+      if (state.score === total) {
+        finalRankEl.textContent = "Дала данасы – Үздік тарихи жеңіс!";
+        finalDescEl.textContent = "Махамбет Өтемісұлының өмірі, 1836–1838 жылдардағы көтеріліс және өшпес жырлары бойынша ең жоғары нәтижеге жеттің!";
+      } else if (state.score >= 7) {
+        finalRankEl.textContent = "Ерлік рухы – Жоғары нәтиже!";
+        finalDescEl.textContent = "Тарихи-әдеби білімің өте жақсы! Махамбет мұрасын терең түсінетініңді дәлелдедің!";
+      } else {
+        finalRankEl.textContent = "Тарих ізденушісі – Жақсы талпыныс!";
+        finalDescEl.textContent = "Қайта ойнап, Махамбет жырлары мен тарихи деректерді одан әрі бекіте түс!";
+      }
+
+      // Финалдық алтын отшашу
+      spawnGoldenBurst(width * 0.5, height * 0.35, 95);
+      setTimeout(() => spawnGoldenBurst(width * 0.25, height * 0.4, 55), 400);
+      setTimeout(() => spawnGoldenBurst(width * 0.75, height * 0.4, 55), 800);
+    }
+
+    /* =========================================================================
+       10. БАТЫРМА ОҚИҒАЛАРЫ ЖӘНЕ ІСКЕ ҚОСУ
+    ========================================================================= */
+    startBtn.addEventListener("click", async () => {
+      await initAudio();
+      state.currentIndex = 0;
+      state.score = 0;
+      triggerBookOpeningTransition(() => {
+        switchScreen(quizScreen);
+        renderQuestion();
+      });
+    });
+
+    restartBtn.addEventListener("click", async () => {
+      await initAudio();
+      state.currentIndex = 0;
+      state.score = 0;
+      triggerBookOpeningTransition(() => {
+        switchScreen(quizScreen);
+        renderQuestion();
+      });
+    });
+
+    soundToggleBtn.addEventListener("click", async () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        await initAudio();
+        soundIcon.textContent = "🔊";
+        soundLabel.textContent = "Дыбыс: Қосулы";
+      } else {
+        soundIcon.textContent = "🔇";
+        soundLabel.textContent = "Дыбыс: Өшірулі";
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      createAmbientParticles();
+    });
+
+    window.onload = () => {
+      resizeCanvas();
+      createAmbientParticles();
+      animateCanvas();
+    };
+  </script>
+</body>
+</html>
